@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GHOSTWIRE | Atmospheric Intelligence</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --green: #00ff66;
+    --dark-green: #00b84a;
+    --bg: #050807;
+    --panel: rgba(5, 20, 12, 0.88);
+    --border: rgba(0, 255, 102, 0.28);
+    --muted: #71927d;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: #d7ffe4;
+    font-family: 'Share Tech Mono', monospace;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0,255,102,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,102,.045) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: -2;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+        transparent 0px,
+        rgba(0,0,0,.16) 2px,
+        transparent 4px
+    );
+    pointer-events: none;
+    z-index: 5;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 7%;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0,0,0,.6);
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: var(--green);
+    text-shadow: 0 0 15px var(--green);
+}
+
+.logo span {
+    color: white;
+}
+
+.status {
+    color: var(--green);
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.status::before {
+    content: "● ";
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: .2; }
+}
+
+main {
+    width: 90%;
+    max-width: 1100px;
+    margin: 65px auto;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.tag {
+    color: var(--green);
+    letter-spacing: 5px;
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(35px, 7vw, 72px);
+    letter-spacing: 8px;
+    color: white;
+    text-shadow: 0 0 12px var(--green), 0 0 35px rgba(0,255,102,.5);
+    animation: flicker 4s infinite;
+}
+
+@keyframes flicker {
+    0%, 96%, 100% { opacity: 1; }
+    97% { opacity: .7; }
+    98% { opacity: 1; }
+    99% { opacity: .85; }
+}
+
+.subtitle {
+    margin-top: 15px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    font-size: 13px;
+}
+
+.search-panel {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 30px;
+    box-shadow: 0 0 30px rgba(0,255,102,.07);
+}
+
+.panel-heading {
+    color: var(--green);
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+.search-box {
+    display: flex;
+    gap: 12px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 17px;
+    background: #020503;
+    border: 1px solid var(--border);
+    outline: none;
+    color: var(--green);
+    font-family: inherit;
+    font-size: 16px;
+}
+
+input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 15px rgba(0,255,102,.2);
+}
+
+input::placeholder {
+    color: #55705d;
+}
+
+button {
+    padding: 15px 25px;
+    background: var(--green);
+    color: #001b09;
+    border: none;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: .25s;
+}
+
+button:hover {
+    background: white;
+    box-shadow: 0 0 22px var(--green);
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: wait;
+    transform: none;
+}
+
+#message {
+    color: var(--muted);
+    margin-top: 18px;
+    font-size: 13px;
+    min-height: 18px;
+}
+
+.results {
+    display: none;
+    margin-top: 30px;
+    animation: appear .5s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.aqi-card {
+    border: 1px solid var(--border);
+    background: rgba(0,15,7,.9);
+    padding: 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-bottom: 20px;
+}
+
+.location-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.small-label {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.aqi-number {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 65px;
+    color: var(--green);
+    text-shadow: 0 0 20px var(--green);
+}
+
+.aqi-status {
+    color: var(--green);
+    font-size: 16px;
+    letter-spacing: 2px;
+    margin-top: 5px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 15px;
+}
+
+.metric {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 22px;
+    transition: .25s;
+}
+
+.metric:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 18px rgba(0,255,102,.12);
+}
+
+.metric-name {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.metric-value {
+    color: var(--green);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px;
+    margin-top: 15px;
+}
+
+.metric-unit {
+    color: #789381;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px 10px;
+    border-top: 1px solid var(--border);
+    color: #55705d;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+@media(max-width: 600px) {
+    header { padding: 20px 5%; }
+    .logo { font-size: 18px; }
+    .status { font-size: 9px; }
+    main { margin: 40px auto; }
+    .search-box { flex-direction: column; }
+    button { width: 100%; }
+    .aqi-card { padding: 25px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">GHOST<span>//</span>WIRE</div>
+    <div class="status">NETWORK ONLINE</div>
+</header>
+
+<main>
+
+<section class="hero">
+    <div class="tag">GLOBAL ATMOSPHERIC NETWORK</div>
+    <h1>GHOSTWIRE</h1>
+    <p class="subtitle">WE WATCH WHAT YOU BREATHE.</p>
+</section>
+
+<section class="search-panel">
+
+    <div class="panel-heading">
+        [ LOCATION INTELLIGENCE ]
+    </div>
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="cityInput"
+            placeholder="Enter city name... (e.g. Gaza, Palestine)"
+        >
+        <button id="scanButton" onclick="getAQI()">SCAN AREA</button>
+    </div>
+
+    <div id="message">Awaiting location coordinates...</div>
+
+    <section class="results" id="results">
+
+        <div class="aqi-card">
+            <div>
+                <div class="small-label">TARGET LOCATION</div>
+                <div class="location-name" id="cityName">--</div>
+                <div class="small-label">CURRENT AIR QUALITY INDEX</div>
+            </div>
+
+            <div>
+                <div class="aqi-number" id="aqiValue">--</div>
+                <div class="aqi-status" id="aqiStatus">--</div>
+            </div>
+        </div>
+
+        <div class="metrics">
+
+            <div class="metric">
+                <div class="metric-name">PM 2.5</div>
+                <div class="metric-value" id="pm25">--</div>
+                <div class="metric-unit">µg/m³</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-name">PM 10</div>
+                <div class="metric-value" id="pm10">--</div>
+                <div class="metric-unit">µg/m³</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-name">CARBON MONOXIDE</div>
+                <div class="metric-value" id="co">--</div>
+                <div class="metric-unit">µg/m³</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-name">NITROGEN DIOXIDE</div>
+                <div class="metric-value" id="no2">--</div>
+                <div class="metric-unit">µg/m³</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-name">SULPHUR DIOXIDE</div>
+                <div class="metric-value" id="so2">--</div>
+                <div class="metric-unit">µg/m³</div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-name">OZONE</div>
+                <div class="metric-value" id="o3">--</div>
+                <div class="metric-unit">µg/m³</div>
+            </div>
+
+        </div>
+    </section>
+
+</section>
+</main>
+
+<footer>
+    GHOSTWIRE // ENVIRONMENTAL INTELLIGENCE SYSTEM
+    <br><br>
+    DATA SOURCE: OPEN-METEO AIR QUALITY API
+</footer>
+
+<script>
+
+async function getAQI() {
+
+    const city = document.getElementById("cityInput").value.trim();
+    const message = document.getElementById("message");
+    const results = document.getElementById("results");
+    const button = document.getElementById("scanButton");
+
+    if (!city) {
+        message.textContent = "ERROR: ENTER A LOCATION FIRST.";
+        results.style.display = "none";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "SCANNING...";
+    message.textContent = "SEARCHING LOCATION DATABASE...";
+    results.style.display = "none";
+
+    try {
+
+        // STEP 1: Search city coordinates
+
+        const geoURL =
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=10&language=en&format=json`;
+
+        const geoResponse = await fetch(geoURL);
+
+        if (!geoResponse.ok) {
+            throw new Error("Location service unavailable.");
+        }
+
+        const geoData = await geoResponse.json();
+
+        if (!geoData.results || geoData.results.length === 0) {
+            throw new Error("Location not found. Try another city name.");
+        }
+
+        // STEP 2: Prioritize Palestine when searching for Palestinian cities
+
+        const palestinianNames = [
+            "gaza",
+            "ramallah",
+            "nablus",
+            "hebron",
+            "jenin",
+            "bethlehem",
+            "tulkarm",
+            "qalqilya",
+            "jericho"
+        ];
+
+        const normalizedCity = city.toLowerCase();
+
+        let location;
+
+        if (palestinianNames.includes(normalizedCity)) {
+
+            location =
+                geoData.results.find(item =>
+                    item.country_code === "PS"
+                ) || geoData.results[0];
+
+        } else {
+
+            location = geoData.results[0];
+
+        }
+
+        const latitude = location.latitude;
+        const longitude = location.longitude;
+
+        if (
+            typeof latitude !== "number" ||
+            typeof longitude !== "number"
+        ) {
+            throw new Error("Invalid location coordinates.");
+        }
+
+        message.textContent =
+            "COORDINATES FOUND. ANALYSING ATMOSPHERE...";
+
+        // STEP 3: Resolve country name
+
+        let countryName = location.country || "Unknown";
+
+        if (location.country_code === "PS") {
+            countryName = "Palestine";
+        }
+
+        const displayName =
+            `${location.name || city}, ${countryName}`;
+
+        // STEP 4: Fetch air quality
+
+        const airURL =
+            `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi,pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone&timezone=auto`;
+
+        const airResponse = await fetch(airURL);
+
+        if (!airResponse.ok) {
+            throw new Error("Air quality service unavailable.");
+        }
+
+        const airData = await airResponse.json();
+
+        if (!airData.current) {
+            throw new Error("No current air quality data available.");
+        }
+
+        const data = airData.current;
+
+        // STEP 5: Display location
+
+        document.getElementById("cityName").textContent =
+            displayName;
+
+        const aqi = data.us_aqi;
+
+        document.getElementById("aqiValue").textContent =
+            aqi ?? "--";
+
+        // STEP 6: AQI category
+
+        let category = "UNKNOWN";
+        let color = "#00ff66";
+
+        if (aqi !== null && aqi !== undefined) {
+
+            if (aqi <= 50) {
+                category = "GOOD";
+                color = "#00ff66";
+
+            } else if (aqi <= 100) {
+                category = "MODERATE";
+                color = "#d6e600";
+
+            } else if (aqi <= 150) {
+                category = "SENSITIVE GROUPS";
+                color = "#ffae00";
+
+            } else if (aqi <= 200) {
+                category = "UNHEALTHY";
+                color = "#ff4d4d";
+
+            } else if (aqi <= 300) {
+                category = "VERY UNHEALTHY";
+                color = "#c084fc";
+
+            } else {
+                category = "HAZARDOUS";
+                color = "#ff1744";
+            }
+        }
+
+        document.getElementById("aqiStatus").textContent =
+            category;
+
+        document.getElementById("aqiStatus").style.color =
+            color;
+
+        document.getElementById("aqiValue").style.color =
+            color;
+
+        document.getElementById("aqiValue").style.textShadow =
+            `0 0 20px ${color}`;
+
+        // STEP 7: Display pollutant values
+
+        function showValue(id, value) {
+
+            document.getElementById(id).textContent =
+                value === null || value === undefined
+                ? "--"
+                : Number(value).toFixed(1);
+
+        }
+
+        showValue("pm25", data.pm2_5);
+        showValue("pm10", data.pm10);
+        showValue("co", data.carbon_monoxide);
+        showValue("no2", data.nitrogen_dioxide);
+        showValue("so2", data.sulphur_dioxide);
+        showValue("o3", data.ozone);
+
+        // STEP 8: Show results
+
+        results.style.display = "block";
+
+        message.textContent =
+            "SIGNAL ACQUIRED // DATA UPDATED: " +
+            (data.time || "CURRENT");
+
+    } catch (error) {
+
+        message.textContent =
+            "ERROR: " + error.message;
+
+        results.style.display = "none";
+
+        console.error("GHOSTWIRE ERROR:", error);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "SCAN AREA";
+
+    }
+}
+
+// Press Enter to scan
+
+document.getElementById("cityInput")
+.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        getAQI();
+    }
+
+});
+
+</script>
+
+</body>
+</html>
